@@ -55,6 +55,14 @@ import { createServerSupabase } from '@yoim/ds/auth/server'
 export const createClient = () => createServerSupabase<Database>('energy')
 ```
 
+```ts
+// app/auth/callback/route.ts, afgewezen/route.ts en uitloggen/route.ts: de
+// routes van de inloglaag, elk één regel.
+export { GET } from '@yoim/ds/auth/callback'
+export { GET } from '@yoim/ds/auth/afgewezen'
+export { POST } from '@yoim/ds/auth/uitloggen'
+```
+
 ```tsx
 // app/auth/login/page.tsx
 import { InlogPagina } from '@yoim/ds/components/inlog-pagina'
@@ -179,7 +187,8 @@ export default async function Login(props: PageProps<'/auth/login'>) {
   `skeletonWidth(index, shift)` geeft per index een breedte in procent (44 tot
   76) die op server en client gelijk is.
 - `auth/`: `proxy`, `createServerSupabase`, `createBrowserSupabase`,
-  `cookieOptions`, `inlog-fout`, `moment`.
+  `cookieOptions`, `inlog-fout`, `moment`, en de routes `callback` (met
+  `safeNextPath`), `afgewezen` (met `shouldReject`) en `uitloggen`.
 - `components/`: `InlogPagina`, `InlogTray`, `GoogleKnop`, `Klok`, `Merk`,
   `LeegStaat` (`leeg-staat`), `FoutScherm` (`fout-scherm`), `Navigation` en `ThemeChoice` (`navigation`), `StatusLine`
   (`status-line`), `Bar` (`bar`), `DonutList` (`donut-list`), `Amount`

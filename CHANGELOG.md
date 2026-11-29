@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.11.0
+
+- De routes van de inloglaag staan in het pakket: `@yoim/ds/auth/callback`
+  (`GET`, met `safeNextPath` tegen een open redirect), `@yoim/ds/auth/afgewezen`
+  (`GET`, met `shouldReject`) en `@yoim/ds/auth/uitloggen` (`POST`). Tot nu
+  toe had elke app er een eigen kopie van.
+- Uitloggen geldt alleen voor dit apparaat (`scope: 'local'`). De kopieën in de
+  apps riepen `signOut()` zonder scope aan, en dat trok de sessies op al je
+  apparaten in, voor elke app op hetzelfde Supabase-project.
+
+### Let op bij het bijwerken
+
+Vervang in de app de drie routebestanden door één regel elk (zie README), en
+haal `lib/afwijzing.ts` en `lib/afwijzing.test.ts` weg. Wie `moetAfwijzen`
+elders gebruikt, neemt `shouldReject` uit `@yoim/ds/auth/afgewezen` (velden
+`user`, `userError`, `profile`, `profileError`).
+
 ## 0.10.2
 
 - De kleine keuzes in het ronde menu zien eruit zoals `SegmentedChoice`: één
