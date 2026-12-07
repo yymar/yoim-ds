@@ -158,7 +158,8 @@ async function crawl(app: (typeof APPS)[number], viewport: (typeof VIEWPORTS)[nu
 }
 
 const filter = process.argv[2]
-const browser = await chromium.launch()
+// De Chromium van Playwright loopt achter op Chrome; die van het systeem werkt zichzelf bij.
+const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true })
 const exact = APPS.some((a) => a.name === filter)
 
 /** Eén app op beide breedtes; de apps lopen naast elkaar, het rapport komt per app. */
