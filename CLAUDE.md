@@ -33,17 +33,13 @@ Harde regels. De rest van dit bestand is voorkeur; dit niet.
 - **Elke wijziging is een versie.** Tag na elke merge die apps raakt; apps
   pinnen een tag, nooit `main`. Een breaking change krijgt in `CHANGELOG.md` een
   blok "Let op bij het bijwerken" met wat elke app moet aanpassen.
-- **De tests blijven groen** (`npm test`) en `npm run typecheck` schoon
-  voor elke tag.
-- **Nooit een absoluut pad naar een andere repo.** Dit landschap wordt op meer
-  dan een machine gebouwd: op de desktop staan de repo's in
-  `C:/d/repositories/`, op de laptop in `~/Sandbox/`. Wat op allebei waar is,
-  is dat ze naast elkaar in een map staan, dus een verwijzing schrijf je als
-  `../naam`.
-- **Nooit iets met Info Support (Yorans werkgever) op GitHub.** Geen rechten vragen of goedkeuren
-  die de organisaties `infosupport` of `InfoSupportNederland` raken (geen `gh auth refresh` of
-  `gh auth login` met extra scopes, geen OAuth-schermen), en nooit hun repo's lezen of wijzigen.
-  Alleen `yymar/*`; op de MacBook gaat pushen via SSH, op de Windows-desktop via https met Yorans eigen Git-login; nooit een token of login met extra scopes.
+- **Verwijs naar een andere repo als `../naam`.** De repo's staan op de desktop in
+  `C:/d/repositories/` en op de laptop in `~/Sandbox/`, dus een absoluut pad klopt op de
+  andere machine niet. `scripts/check.sh` keurt een nieuw absoluut pad af.
+- **Niets met Info Support (Yorans werkgever) op GitHub.** Geen rechten vragen of goedkeuren voor
+  de organisaties `infosupport` of `InfoSupportNederland`, en hun repo's niet lezen of wijzigen;
+  alleen `yymar/*`. Pushen gaat via SSH op de MacBook en via https met Yorans eigen Git-login op
+  de desktop, nooit met een token of extra scopes.
 
 ## Werkwijze
 
@@ -70,19 +66,17 @@ Harde regels. De rest van dit bestand is voorkeur; dit niet.
 - **Backlog staat op één plek:** `../home.yoim/ROADMAP.md`.
 - **Diagrammen zijn Mermaid in fenced blocks**, bijgewerkt in dezelfde commit als de code.
 
-## Voor elke commit
+## Voor elke commit en elke tag
 
-```bash
-npm test
-npm run typecheck
-npm run e2e   # bij CSS of componenten, met de apps lokaal aan
-```
+`bash scripts/check.sh` draait tests, typecheck en de dash- en padregel; de Stop-hook draait
+hem ook. Bij CSS of componenten daarnaast `npm run e2e`, met de apps lokaal aan.
 
 # Schrijfstijl
 
-Gebruik geen em-dashes (U+2014) in code, comments, commit messages, documentatie
-of antwoorden. En-dashes (U+2013) zijn ook geen vervanging. Gebruik in plaats
-daarvan een komma, een dubbele punt, haakjes of gewoon twee zinnen.
+Geen em-dashes (U+2014) en ook geen en-dashes (U+2013) als vervanging, in code, comments,
+commit messages, documentatie en antwoorden. Gebruik een komma, een dubbele punt, haakjes of
+twee zinnen. `scripts/check.sh` vangt ze in nieuwe regels; in commits en antwoorden let je er
+zelf op.
 
 **Taal in code.** Code is Engels: functies, variabelen, types, props, bestanden in `lib/`, en
 in de database tabellen, kolommen, functies en policies. Een domeinbegrip zonder goede Engelse
