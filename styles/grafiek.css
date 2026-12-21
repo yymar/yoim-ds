@@ -1,0 +1,288 @@
+/* De grafieken (components/columns, waterfall, line-area en de rest), de tooltip (TipLayer) en de
+   uitleg (InfoButton). Los te importeren, na tokens.css en glas.css. */
+
+/* ---------------------------------------------------------------------------
+   Tooltip: klein, groot, klein.
+   --------------------------------------------------------------------------- */
+.tip {
+  position: fixed;
+  z-index: 60;
+  display: grid;
+  gap: 1px;
+  max-width: 240px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-raised);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.tip-klein {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.tip-groot {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+[data-tip] {
+  outline: none;
+}
+[data-tip]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+/* Een stuk van een balk zit in een balk die knipt, dus zijn eigen ring viel weg. De balk
+   krijgt de ring en de andere stukken dimmen, zoals bij hover. */
+.segmenten > [data-tip]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.segmenten:has(> [data-tip]:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Een punt op de rand van een grafiek: anders knipt de svg zijn focusring af. */
+svg:has([data-tip]) {
+  overflow: visible;
+}
+/* Wijs je een stuk van een grafiek of balk aan, dan dimmen de andere. */
+svg [data-tip]:not(.strook),
+.segmenten > [data-tip] {
+  transition: opacity 150ms ease;
+}
+svg:has([data-tip]:not(.strook):hover) [data-tip]:not(.strook, :hover),
+.segmenten:has(> [data-tip]:hover) > [data-tip]:not(:hover),
+.segmenten:has(> [data-tip]:focus-visible) > [data-tip]:not(:focus-visible) {
+  opacity: 0.4;
+}
+
+/* De onzichtbare stroken van een lijngrafiek: een lichte strook laat zien waar je bent. */
+.strook {
+  fill: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .strook:hover {
+    fill: color-mix(in srgb, var(--text) 8%, transparent);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Uitleg achter een i (InfoButton). Het tapvlak groeit onzichtbaar tot 44.
+   --------------------------------------------------------------------------- */
+.info-knop {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-glas);
+}
+.info-knop::after {
+  content: "";
+  position: absolute;
+  inset: -11px;
+}
+.info-knop:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .info-knop:hover {
+    color: var(--text);
+    border-color: var(--text-muted);
+  }
+}
+.info-uitleg {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: min(300px, calc(100vw - 16px));
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+/* ---------------------------------------------------------------------------
+   Vormen.
+   --------------------------------------------------------------------------- */
+/* Wat verwacht of niet echt van jou is: arcering op het oppervlak. */
+.arcering {
+  background-color: var(--surface-raised);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--text-subtle) 0 1.6px,
+    transparent 1.6px 5px
+  );
+}
+
+/* Een vlak van een treemap: tekst die niet past, valt weg; de tooltip zegt het dan. */
+.treemap-vlak {
+  container-type: size;
+}
+@container (max-width: 52px) or (max-height: 30px) {
+  .treemap-tekst {
+    display: none;
+  }
+}
+@container (max-height: 52px) {
+  .treemap-sub {
+    display: none;
+  }
+}
+/* Een smal vlak: minder rand en kleinere tekst, zodat het bedrag heel blijft. */
+@container (max-width: 104px) {
+  .treemap-tekst {
+    padding: 6px 7px;
+  }
+  .treemap-tekst > :first-child {
+    font-size: 11px;
+  }
+  .treemap-tekst > :last-child {
+    font-size: 13px;
+  }
+}
+
+/* Wat een keuze verandert, beweegt mee. Tijdens slepen niet: dan volgt alles de vinger. */
+.grafiek :is([data-deel], [data-punt]) {
+  transition:
+    height var(--dur-glas) var(--ease-glas),
+    bottom var(--dur-glas) var(--ease-glas),
+    left var(--dur-glas) var(--ease-glas),
+    top var(--dur-glas) var(--ease-glas),
+    width var(--dur-glas) var(--ease-glas),
+    background-color var(--dur-base) var(--ease);
+}
+:root:has(input[type="range"]:active) .grafiek :is([data-deel], [data-punt]) {
+  transition: none;
+}
+
+/* Een kolom of dag die je kunt kiezen. */
+.grafiek-keuze {
+  cursor: pointer;
+  border-radius: 8px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .grafiek-keuze:not([aria-pressed="true"]):hover {
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Beweging (Reveal). Eén keer als de grafiek in beeld komt; daarna beweegt alleen wat verandert.
+   Reveal zet data-speel pas als hij zelf draait, dus zonder JavaScript staat alles er.
+   --------------------------------------------------------------------------- */
+.groei-x,
+.groei-y {
+  animation: 480ms var(--ease-glas) backwards;
+  animation-delay: var(--d, 0ms);
+}
+.groei-x {
+  transform-origin: left;
+  animation-name: groei-x;
+}
+.groei-y {
+  transform-origin: bottom;
+  animation-name: groei-y;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-speel="wacht"] :is([data-bw], [data-bw-label]) {
+    opacity: 0;
+  }
+  [data-speel="nu"] [data-bw] {
+    animation: 480ms var(--ease-glas) backwards;
+    animation-delay: var(--d, 0ms);
+  }
+  [data-speel="nu"] [data-bw="y"] {
+    transform-origin: 50% 100%;
+    animation-name: groei-y;
+  }
+  [data-speel="nu"] [data-bw="y-boven"] {
+    transform-origin: 50% 0;
+    animation-name: groei-y;
+  }
+  [data-speel="nu"] [data-bw="x"] {
+    transform-origin: 0 50%;
+    animation-name: groei-x;
+  }
+  [data-speel="nu"] [data-bw="x-rechts"] {
+    transform-origin: 100% 50%;
+    animation-name: groei-x;
+  }
+  [data-speel="nu"] [data-bw="tegel"] {
+    transform-origin: 50% 50%;
+    animation-name: plop;
+    animation-duration: var(--dur-glas);
+  }
+  [data-speel="nu"] [data-bw="lijn"] {
+    animation: veeg 700ms var(--ease-glas) backwards;
+  }
+  /* Een ring (stroke-dasharray op een cirkel) loopt vol; --ring is zijn omtrek. */
+  [data-speel="nu"] [data-bw="ring"] {
+    animation: ring 700ms var(--ease-glas) backwards;
+  }
+  [data-speel="nu"] [data-bw-label] {
+    animation: zicht 300ms var(--ease) 260ms backwards;
+  }
+}
+@keyframes groei-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes groei-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes plop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+@keyframes veeg {
+  from {
+    clip-path: inset(-24px 100% -24px -24px);
+  }
+  to {
+    clip-path: inset(-24px -24px -24px -24px);
+  }
+}
+@keyframes ring {
+  from {
+    stroke-dashoffset: var(--ring, 0);
+  }
+}
+@keyframes zicht {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .groei-x,
+  .groei-y {
+    animation: none;
+  }
+  .grafiek :is([data-deel], [data-punt]) {
+    transition: none;
+  }
+}

@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.12.0
+
+- Grafieken voor kaarten, ontworpen in Claude Design voor mone.yymar:
+  `Columns`, `Waterfall`, `DivergingBars`, `DayBars`, `Treemap`, `UnitGrid`,
+  `Timeline`, `YearLine`, `StageTrack` en `LineArea`. Props zijn data, kleur is
+  een rol (`tone`); vormen zijn HTML met percentages, lijnen svg die meerekt.
+- `TipLayer` (uit mone.yymar, gedrag gelijk), `InfoButton` (uitleg in een
+  popover) en `Reveal` (beweging als iets in beeld komt).
+- `styles/grafiek.css`: tooltip, info-knop, arcering, beweging (kolommen
+  groeien omhoog, balken naar rechts, lijnen vegen, vlakken en vakjes schalen,
+  labels volgen) en de overgang bij een keuze. Tijdens slepen geen overgang, bij
+  minder beweging alles stil.
+- `@yoim/ds/chart` en `@yoim/ds/treemap`: het rekenwerk erachter, met tests.
+
+### Let op bij het bijwerken
+
+mone.yymar haalt `components/tip-laag.tsx` weg en zet `TipLayer` uit
+`@yoim/ds/components/tip-layer` in de layout. Uit `styles/kaarten.css` gaan
+`.tip` (met `.tip-klein`, `.tip-groot` en de focusregels van `[data-tip]`) en
+`.groei-x`/`.groei-y`; in plaats daarvan importeert `globals.css`
+`@yoim/ds/styles/grafiek.css`. Andere apps hoeven niets te doen.
+
 ## 0.11.0
 
 - De routes van de inloglaag staan in het pakket: `@yoim/ds/auth/callback`

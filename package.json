@@ -1,6 +1,6 @@
 {
   "name": "@yoim/ds",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "description": "Het design system en de inloglaag van de yoim-apps: tokens, glas, auth, inlogscherm.",
   "exports": {
@@ -11,7 +11,9 @@
     "./week": "./week.ts",
     "./money": "./money.ts",
     "./scroll": "./scroll.ts",
-    "./radial": "./radial.ts"
+    "./radial": "./radial.ts",
+    "./chart": "./chart.ts",
+    "./treemap": "./treemap.ts"
   },
   "scripts": {
     "test": "vitest run",

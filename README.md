@@ -286,6 +286,35 @@ export default async function Login(props: PageProps<'/auth/login'>) {
   `stroke-dasharray`, het enige wat per frame verft. De meetkunde gaat uit van
   een bereik (`ArcRange`: `min`, `max`, `step`); `snap` legt een waarde op de
   stap.
+- Grafieken, ontworpen in Claude Design voor mone.yymar (`design/mone.yymar/`).
+  De CSS staat in `styles/grafiek.css` (los te importeren): tooltip (`.tip`),
+  `.info-knop` en `.info-uitleg`, `.arcering` (verwacht of niet van jou), de
+  beweging bij in beeld komen en de overgang bij een keuze. Het rekenwerk is
+  puur: `chart.ts` (`Tone`, `toneFill`, `toneText`, `toneInk`, `toneStroke`,
+  `toneWash`, `tipProps`, `waterfallLayout`, `divergingLayout`, `domain`,
+  `bands`) en `treemap.ts` (`treemap`, squarified, in fracties van 0 tot 1).
+
+  Props zijn data; kleur is een rol, `tone`: `accent`, `ink`, `muted`, `soft`,
+  `success`, `danger`, `expected` (gearceerd of gestippeld). Oranje is per kaart
+  hooguit één ding. Vormen zijn HTML met percentages; alleen een lijn is svg die
+  meerekt, labels staan als HTML erboven. Een tooltip is `wanneer|hoeveel|ten
+  opzichte van wat` en komt van `TipLayer`, een keer in de layout.
+
+  | Component | Props | Wat |
+  | --- | --- | --- |
+  | `TipLayer` (`tip-layer`) | geen | de tooltip voor elk `[data-tip]`, met hover, focus en tik |
+  | `InfoButton` (`info-button`) | `label`, `children` | een i-knop met de uitleg in een popover, voor wat niet op de kaart past |
+  | `Reveal` (`reveal`) | alles van een `<div>` | speelt de beweging af als het in beeld komt; zonder JS of met minder beweging staat alles er gewoon |
+  | `Columns` (`columns`) | `columns` (`label`, `segments`, `top`, `note`, `reference`, `missing`, `dashed`, `strong`), `height`, `max`, `shape` (`bar`, `step`), `reference`, `referenceLabel`, `referenceTone`, `selected`, `onSelect` | kolommen in gestapelde segmenten; met `onSelect` is elke kolom een knop |
+  | `Waterfall` (`waterfall`) | `items` (`label`, `kind`, `value`, `valueLabel`, `tone`, `tip`), `height` | van een totaal via erbij en eraf naar het volgende totaal |
+  | `DivergingBars` (`diverging-bars`) | `rows` (`label`, `value`, `valueLabel`, `tone`, `tip`), `labels` (`left`, `above`), `barHeight` | liggende balken links en rechts van nul |
+  | `DayBars` (`day-bars`) | `days` (`label`, `value`, `tip`), `height`, `selected`, `onSelect` | een staaf per dag, winst omhoog, verlies omlaag |
+  | `Treemap` (`treemap`) | `items` (`label`, `value`, `valueLabel`, `sub`, `tone`, `tip`), `height`, `aspect` | vlakken naar grootte; te kleine vlakken tonen geen tekst |
+  | `UnitGrid` (`unit-grid`) | `units` (`state`, `tone`, `fill`, `mark`, `tip`), `columns`, `rowLabels`, `gap`, `radius` | vakjes om te tellen: van elke honderd euro, termijnen, maanden |
+  | `Timeline` (`timeline`) | `items` (`title`, `when`, `value`, `note`, `tip`, `href`, `gapBefore`), `tone`, `more` | wat er komt, het eerste punt groot |
+  | `YearLine` (`year-line`) | `months`, `moments` (`at`, `label`, `value`, `tone`, `side`, `hollow`, `large`, `icon`, `expected`, `tip`, `href`), `strongMonths` | een jaar op een lijn met momenten; labels die botsen krijgen een eigen regel |
+  | `StageTrack` (`stage-track`) | `stages`, `rows` (`label`, `stages`, `value`, `valueTone`, `note`) | rijen met stations: gehaald, nu, open |
+  | `LineArea` (`line-area`) | `lines`, `fill` (`above`, `below`), `baseline`, `tips`, `height`, `min`, `max`, `includeZero`, `rules`, `verticals`, `marks`, `notes`, `xLabels` | een of twee lijnen met het vlak ertussen, anders boven en onder; tooltips via onzichtbare stroken |
 
 ## Laden
 
