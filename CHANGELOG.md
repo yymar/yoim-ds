@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.1
+
+- `Columns`: een kolom met een tooltip per stuk krijgt de focusring om de hele
+  kolom, zoals een gestapelde balk. De ring van het stuk zelf viel weg in de
+  ronding van de kolom.
+
 ## 0.12.0
 
 - Grafieken voor kaarten, ontworpen in Claude Design voor mone.yymar:

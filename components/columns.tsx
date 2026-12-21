@@ -110,7 +110,7 @@ export function Columns({
                   <Trede column={c} hoogte={pct(totaal)} delay={stagger(i, columns.length)} />
                 ) : (
                   <div
-                    className={`relative flex w-full flex-col-reverse overflow-hidden rounded-[5px] ${c.dashed ? 'outline outline-1 outline-dashed outline-offset-1 outline-[var(--text-subtle)]' : ''}`}
+                    className={`segmenten relative flex w-full flex-col-reverse overflow-hidden rounded-[5px] ${c.dashed ? 'outline outline-1 outline-dashed outline-offset-1 outline-[var(--text-subtle)]' : ''}`}
                     style={{ height: `${pct(totaal)}%`, ['--d' as string]: `${stagger(i, columns.length)}ms` }}
                     data-deel=""
                     data-bw="y"
