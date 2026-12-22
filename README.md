@@ -305,16 +305,24 @@ export default async function Login(props: PageProps<'/auth/login'>) {
   | `TipLayer` (`tip-layer`) | geen | de tooltip voor elk `[data-tip]`, met hover, focus en tik |
   | `InfoButton` (`info-button`) | `label`, `children` | een i-knop met de uitleg in een popover, voor wat niet op de kaart past |
   | `Reveal` (`reveal`) | alles van een `<div>` | speelt de beweging af als het in beeld komt; zonder JS of met minder beweging staat alles er gewoon |
-  | `Columns` (`columns`) | `columns` (`label`, `segments`, `top`, `note`, `reference`, `missing`, `dashed`, `strong`), `height`, `max`, `shape` (`bar`, `step`), `reference`, `referenceLabel`, `referenceTone`, `selected`, `onSelect` | kolommen in gestapelde segmenten; met `onSelect` is elke kolom een knop |
+  | `Columns` (`columns`) | `columns` (`label`, `segments`, `top`, `note`, `reference`, `missing`, `dashed`, `strong`), `height`, `max`, `shape` (`bar`, `step`), `reference`, `referenceLabel`, `referenceTone`, `referenceDashed`, `selected`, `onSelect` | kolommen in gestapelde segmenten; met `onSelect` is elke kolom een knop, pijltjes kiezen |
   | `Waterfall` (`waterfall`) | `items` (`label`, `kind`, `value`, `valueLabel`, `tone`, `tip`), `height` | van een totaal via erbij en eraf naar het volgende totaal |
   | `DivergingBars` (`diverging-bars`) | `rows` (`label`, `value`, `valueLabel`, `tone`, `tip`), `labels` (`left`, `above`), `barHeight` | liggende balken links en rechts van nul |
   | `DayBars` (`day-bars`) | `days` (`label`, `value`, `tip`), `height`, `selected`, `onSelect` | een staaf per dag, winst omhoog, verlies omlaag |
-  | `Treemap` (`treemap`) | `items` (`label`, `value`, `valueLabel`, `sub`, `tone`, `tip`), `height`, `aspect` | vlakken naar grootte; te kleine vlakken tonen geen tekst |
+  | `Treemap` (`treemap`) | `items` (`label`, `value`, `valueLabel`, `sub`, `tone`, `strength`, `tip`), `height`, `aspect` | vlakken naar grootte; te kleine vlakken tonen geen tekst, smalle geen `sub` |
   | `UnitGrid` (`unit-grid`) | `units` (`state`, `tone`, `fill`, `mark`, `tip`), `columns`, `rowLabels`, `gap`, `radius` | vakjes om te tellen: van elke honderd euro, termijnen, maanden |
   | `Timeline` (`timeline`) | `items` (`title`, `when`, `value`, `note`, `tip`, `href`, `gapBefore`), `tone`, `more` | wat er komt, het eerste punt groot |
   | `YearLine` (`year-line`) | `months`, `moments` (`at`, `label`, `value`, `tone`, `side`, `hollow`, `large`, `icon`, `expected`, `tip`, `href`), `strongMonths` | een jaar op een lijn met momenten; labels die botsen krijgen een eigen regel |
   | `StageTrack` (`stage-track`) | `stages`, `rows` (`label`, `stages`, `value`, `valueTone`, `note`) | rijen met stations: gehaald, nu, open |
-  | `LineArea` (`line-area`) | `lines`, `fill` (`above`, `below`), `baseline`, `tips`, `height`, `min`, `max`, `includeZero`, `rules`, `verticals`, `marks`, `notes`, `xLabels` | een of twee lijnen met het vlak ertussen, anders boven en onder; tooltips via onzichtbare stroken |
+  | `LineArea` (`line-area`) | `lines`, `stacks`, `fill` (`above`, `below`), `baseline`, `tips`, `height`, `min`, `max`, `includeZero`, `rules`, `verticals`, `marks`, `notes`, `xLabels` | een of twee lijnen met het vlak ertussen, anders boven en onder, of gestapelde vlakken; tooltips via onzichtbare stroken |
+  | `BalanceColumns` (`balance-columns`) | `parts` (`label`, `value`, `tone`, `tip`, `children`), `debt`, `gapLabel`, `gapTip`, `assetsLabel`, `debtLabel`, `height` | bezit en schuld als twee kolommen, het verschil ertussen; een deel met `children` klapt open |
+  | `BalanceBars` (`balance-bars`) | `assets`, `debt` (`value`, `label`, `tip`), `gapTip` | bezit en schuld als twee balken op dezelfde schaal |
+  | `ArcMeter` (`arc-meter`) | `value`, `steps`, `marks`, `tip`, `center`, `caption`, `start`, `end` | een boog die vol loopt, of in stappen |
+  | `StepPath` (`step-path`) | `points` (`at`, `value`, `tone`, `hollow`, `label`, `tip`), `from`, `to`, `now`, `firm`, `height`, `xLabels` | een trap in de tijd: vast tot `firm`, daarna gestippeld |
+  | `ChoiceBars` (`choice-bars`) | `rows` (`label`, `value`, `valueLabel`, `tone`, `tip`), `selected`, `onSelect` | liggende balken om uit te kiezen, een radiogroep met pijltjes |
+  | `ZoomBar` (`zoom-bar`) | `parts`, `zoom`, `detail` | een balk waarvan één stuk uitvergroot eronder staat |
+  | `UsedBars` (`used-bars`) | `rows` (`label`, `text`, `value`, `tone`, `tip`, `expected`, `expectedLabel`, `expectedTip`), `marker` | hoeveel er op is, met wat er nog komt gestippeld en een streep voor nu |
+  | `RangeSlider` (`range-slider`) | `min`, `max`, `step`, `value`, `onChange`, `valueText` | een schuif met een eigen spoor en knop (`.schuif`) |
 
 ## Laden
 

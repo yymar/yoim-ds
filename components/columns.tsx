@@ -1,5 +1,7 @@
 'use client'
 
+import { useRef } from 'react'
+
 import { stagger, toneFill, toneInk, toneStroke, tipProps, type Tone } from '../chart'
 import { Reveal } from './reveal'
 
@@ -41,6 +43,8 @@ export type ColumnsProps = {
   reference?: number
   referenceLabel?: string
   referenceTone?: Tone
+  /** De lijn gestippeld: verwacht, of een gewone maand om tegen af te zetten. */
+  referenceDashed?: boolean
   /** Met beide is elke kolom een knop. Een tik kiest; de tooltip blijft dan weg. */
   selected?: number
   onSelect?: (index: number) => void
@@ -61,6 +65,7 @@ export function Columns({
   reference,
   referenceLabel,
   referenceTone = 'ink',
+  referenceDashed = false,
   selected,
   onSelect,
   'aria-label': ariaLabel,
@@ -74,6 +79,16 @@ export function Columns({
   const pct = (v: number) => (top > 0 ? (Math.max(0, v) / top) * 100 : 0)
   const trap = shape === 'step'
   const kies = onSelect !== undefined
+  const ref = useRef<HTMLDivElement>(null)
+  // Pijltjes lopen door de kolommen en kiezen meteen; Enter en spatie doet de knop zelf.
+  const stap = (e: React.KeyboardEvent, i: number) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : e.key === 'Home' ? -i : e.key === 'End' ? columns.length - 1 - i : 0
+    if (!d || !onSelect) return
+    e.preventDefault()
+    const n = Math.min(columns.length - 1, Math.max(0, i + d))
+    onSelect(n)
+    ref.current?.querySelectorAll<HTMLButtonElement>('button')[n]?.focus()
+  }
 
   return (
     <Reveal
@@ -86,7 +101,7 @@ export function Columns({
           <div
             aria-hidden="true"
             data-deel=""
-            className="absolute inset-x-0 z-10 border-t-2"
+            className={`absolute inset-x-0 z-10 ${referenceDashed ? 'border-t-[1.5px] border-dashed' : 'border-t-2'}`}
             style={{ bottom: `${pct(reference)}%`, borderColor: toneStroke(referenceTone) }}
           >
             {referenceLabel ? (
@@ -100,7 +115,7 @@ export function Columns({
             ) : null}
           </div>
         )}
-        <div className={`absolute inset-0 flex items-end ${trap ? '' : 'gap-[clamp(3px,1.5%,8px)]'}`}>
+        <div ref={ref} className={`absolute inset-0 flex items-end ${trap ? '' : 'gap-[clamp(3px,1.5%,8px)]'}`}>
           {columns.map((c, i) => {
             const totaal = som(c)
             const gekozen = selected === i
@@ -161,7 +176,9 @@ export function Columns({
                 type="button"
                 aria-pressed={gekozen}
                 aria-label={c.label}
+                tabIndex={selected === undefined ? (i === 0 ? 0 : -1) : gekozen ? 0 : -1}
                 onClick={() => onSelect(i)}
+                onKeyDown={(e) => stap(e, i)}
                 className="grafiek-keuze relative flex h-full min-w-0 flex-1 items-end"
               >
                 {inhoud}

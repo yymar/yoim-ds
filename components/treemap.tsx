@@ -10,6 +10,8 @@ export type TreemapItem = {
   /** Een regel onder het label, zoals de volle naam. Valt als eerste weg. */
   sub?: string
   tone: Tone
+  /** Hoe vol de kleur is, 0 tot 1; licht voor weinig, vol (standaard) voor veel. */
+  strength?: number
   tip?: string
 }
 
@@ -40,6 +42,7 @@ export function Treemap({
         const r = vlakken[i]
         if (!r.w || !r.h) return null
         const verwacht = item.tone === 'expected'
+        const sterk = Math.max(0.3, Math.min(1, item.strength ?? 1))
         return (
           <div
             key={i}
@@ -51,8 +54,8 @@ export function Treemap({
               data-bw="tegel"
               className={`treemap-vlak h-full overflow-hidden rounded-[10px] ${verwacht ? 'border border-dashed border-[var(--border-strong)] bg-[var(--surface-raised)]' : ''}`}
               style={{
-                background: verwacht ? undefined : toneFill(item.tone),
-                color: toneText(item.tone),
+                background: verwacht ? undefined : sterk < 1 ? `color-mix(in oklab, ${toneFill(item.tone)} ${Math.round(sterk * 100)}%, var(--surface-raised))` : toneFill(item.tone),
+                color: sterk < 0.6 ? 'var(--text)' : toneText(item.tone),
                 ['--d' as string]: `${stagger(i, items.length)}ms`,
               }}
               {...tipProps(item.tip)}

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.13.0
+
+- Grafieken uit ronde 2 van mone.yymar: `BalanceColumns`, `BalanceBars`,
+  `ArcMeter`, `StepPath`, `ChoiceBars`, `ZoomBar`, `UsedBars` en `RangeSlider`.
+  Het rekenwerk erachter in `@yoim/ds/chart`: `balanceLayout`, `arcPoint`,
+  `arcPath`, `dateFraction`, `stepRuns` en `stackLayout`, met tests.
+- `LineArea`: `stacks` voor gestapelde vlakken. Een label boven of onder een
+  punt aan de rand lijnt uit op die rand in plaats van eroverheen te steken.
+- `Columns`: `referenceDashed`, en met `onSelect` kiezen pijltjes, Home en End
+  een kolom.
+- `Treemap`: `strength` voor een lichtere tint, en een smal vlak laat `sub` weg.
+- `styles/grafiek.css`: `.schuif`, het spoor en de knop van `RangeSlider`.
+
+### Let op bij het bijwerken
+
+Niets breekt. mone.yymar ruimt in dezelfde ronde eigen versies op: de meter op
+Salaris, de dagkalender van Skins en de thuislaadkaart van Auto. Andere apps
+hoeven niets te doen.
+
 ## 0.12.1
 
 - `Columns`: een kolom met een tooltip per stuk krijgt de focusring om de hele

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { bands, divergingLayout, domain, stagger, waterfallLayout } from './chart'
+import { arcPath, arcPoint, balanceLayout, bands, dateFraction, divergingLayout, domain, stackLayout, stagger, stepRuns, waterfallLayout } from './chart'
 
 describe('waterfallLayout', () => {
   it('bouwt een delta verder op het lopende totaal', () => {
@@ -86,5 +86,77 @@ describe('stagger', () => {
   it('blijft binnen 360 ms', () => {
     expect(stagger(99, 100)).toBeLessThanOrEqual(360)
     expect(stagger(3, 4)).toBe(135)
+  })
+})
+
+describe('balanceLayout', () => {
+  it('zet het gat op bezit als de schuld groter is', () => {
+    const l = balanceLayout([30, 10], 50)
+    expect(l.debt).toBe(1)
+    expect(l.assets).toBeCloseTo(0.8)
+    expect(l.segments[1]).toEqual({ bottom: 0.6, height: 0.2 })
+    expect(l.gap).toMatchObject({ side: 'assets', bottom: 0.8 })
+    expect(l.gap!.height).toBeCloseTo(0.2)
+    expect(l.net).toBe(-10)
+  })
+  it('zet het gat op schuld als bezit groter is', () => {
+    expect(balanceLayout([80], 20).gap).toEqual({ side: 'debt', bottom: 0.25, height: 0.75 })
+  })
+  it('telt negatief als nul en geeft bij alles nul geen gat', () => {
+    const l = balanceLayout([-5, 0], 0)
+    expect(l.gap).toBeNull()
+    expect(l.segments).toEqual([{ bottom: 0, height: 0 }, { bottom: 0, height: 0 }])
+  })
+})
+
+describe('arcPath', () => {
+  it('loopt van links naar rechts over de bovenkant', () => {
+    expect(arcPoint(0, 10, 50, 50)).toEqual([40, 50])
+    const [x, y] = arcPoint(0.5, 10, 50, 50)
+    expect(x).toBeCloseTo(50)
+    expect(y).toBeCloseTo(40)
+    expect(arcPoint(2, 10, 50, 50)[0]).toBeCloseTo(60)
+    expect(arcPath(0, 1, 10, 50, 50)).toBe('M40.00 50.00A10 10 0 0 1 60.00 50.00')
+  })
+})
+
+describe('dateFraction', () => {
+  it('rekent een datum naar het venster, afgekapt', () => {
+    expect(dateFraction('2026-07-02', '2026-01-01', '2027-01-01')).toBeCloseTo(0.5, 2)
+    expect(dateFraction('2020-01-01', '2026-01-01', '2027-01-01')).toBe(0)
+    expect(dateFraction('2026-01-01', '2026-01-01', '2026-01-01')).toBe(0)
+  })
+})
+
+describe('stepRuns', () => {
+  it('splitst op nu en op de grens van wat vastligt', () => {
+    const r = stepRuns(
+      [
+        { at: -0.2, value: 1 },
+        { at: 0.4, value: 2 },
+      ],
+      0.3,
+      0.6,
+    )
+    expect(r).toEqual([
+      { from: 0, to: 0.3, value: 1, kind: 'past' },
+      { from: 0.3, to: 0.4, value: 1, kind: 'firm' },
+      { from: 0.4, to: 0.6, value: 2, kind: 'firm' },
+      { from: 0.6, to: 1, value: 2, kind: 'expected' },
+    ])
+  })
+  it('geeft bij één punt één stuk en zonder punten niets', () => {
+    expect(stepRuns([{ at: 0, value: 5 }], 1)).toEqual([{ from: 0, to: 1, value: 5, kind: 'past' }])
+    expect(stepRuns([], 0.5)).toEqual([])
+  })
+})
+
+describe('stackLayout', () => {
+  it('stapelt reeksen en telt negatief als nul', () => {
+    expect(stackLayout([[1, 2], [3, -1]])).toEqual([
+      [{ lo: 0, hi: 1 }, { lo: 0, hi: 2 }],
+      [{ lo: 1, hi: 4 }, { lo: 2, hi: 2 }],
+    ])
+    expect(stackLayout([])).toEqual([])
   })
 })

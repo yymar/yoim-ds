@@ -1,4 +1,4 @@
-import { bands, domain, tipProps, toneFill, toneInk, toneStroke, toneWash, type Tone } from '../chart'
+import { bands, domain, stackLayout, tipProps, toneFill, toneInk, toneStroke, toneWash, type Tone } from '../chart'
 import { Reveal } from './reveal'
 
 export type LineSeries = {
@@ -34,10 +34,14 @@ export type LineVertical = { index: number; label?: string; dashed?: boolean }
 
 export type LineNote = { index: number; value: number; text: string; tone?: Tone }
 
+export type LineStack = { values: number[]; tone: Tone }
+
 export type LineAreaProps = {
   'aria-label': string
-  /** Een of twee lijnen; de eerste is de hoofdlijn. */
+  /** Een of twee lijnen; de eerste is de hoofdlijn. Leeg mag, met `stacks`. */
   lines: LineSeries[]
+  /** Vlakken op elkaar onder de lijnen, van onder naar boven, zoals de delen van een totaal. */
+  stacks?: LineStack[]
   /**
    * Het vlak. Bij twee lijnen tussen de lijnen, bij een lijn tussen de lijn en `baseline` (of de
    * onderkant). `above` geldt waar de eerste lijn hoger ligt, `below` waar hij lager ligt.
@@ -66,6 +70,7 @@ export type LineAreaProps = {
  */
 export function LineArea({
   lines,
+  stacks = [],
   fill,
   baseline,
   tips,
@@ -80,9 +85,11 @@ export function LineArea({
   xLabels = [],
   'aria-label': ariaLabel,
 }: LineAreaProps) {
-  const n = Math.max(...lines.map((l) => l.values.length), 1)
+  const n = Math.max(...lines.map((l) => l.values.length), ...stacks.map((s) => s.values.length), 1)
+  const lagen = stackLayout(stacks.map((s) => s.values))
   const alle = [
     ...lines.flatMap((l) => l.values.filter((v): v is number => v !== null)),
+    ...(lagen.length ? [0, ...lagen[lagen.length - 1].map((p) => p.hi)] : []),
     ...rules.map((r) => r.value),
     ...(baseline === undefined ? [] : [baseline]),
   ]
@@ -122,6 +129,20 @@ export function LineArea({
             preserveAspectRatio="none"
             aria-hidden="true"
           >
+            {lagen.map((laag, i) => (
+              <path
+                key={`laag${i}`}
+                d={`M${laag.map((p, j) => `${X(j).toFixed(2)} ${Y(p.hi).toFixed(2)}`).join('L')}L${[...laag]
+                  .map((p, j) => [p, j] as const)
+                  .reverse()
+                  .map(([p, j]) => `${X(j).toFixed(2)} ${Y(p.lo).toFixed(2)}`)
+                  .join('L')}Z`}
+                fill={toneFill(stacks[i].tone)}
+                stroke="var(--surface-raised)"
+                strokeWidth={1}
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
             {vlakken.map((b, i) => (
               <path
                 key={i}
@@ -228,9 +249,7 @@ export function LineArea({
                       ? 'right-2.5 -translate-y-1/2'
                       : kant === 'right'
                         ? 'left-2.5 -translate-y-1/2'
-                        : kant === 'above'
-                          ? 'bottom-2.5 -translate-x-1/2'
-                          : 'top-2.5 -translate-x-1/2'
+                        : `${kant === 'above' ? 'bottom-2.5' : 'top-2.5'} ${x > 85 ? 'right-0' : x < 15 ? 'left-0' : '-translate-x-1/2'}`
                   }`}
                   style={{ color: toneInk(m.tone) }}
                 >

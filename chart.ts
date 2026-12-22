@@ -177,3 +177,87 @@ export function bands(xs: number[], a: Array<number | null>, b: Array<number | n
   sluit()
   return uit
 }
+
+/**
+ * Bezit en schuld op dezelfde grond, als fractie van de hoogste kolom. De delen van bezit liggen
+ * van onder naar boven op elkaar; het verschil is het gat: op de bezitkolom als er meer schuld is,
+ * op de schuldkolom als er meer bezit is.
+ */
+export function balanceLayout(parts: number[], debt: number) {
+  const assets = parts.reduce((t, v) => t + Math.max(0, v), 0)
+  const schuld = Math.max(0, debt)
+  const top = Math.max(assets, schuld)
+  const f = (v: number) => (top > 0 ? v / top : 0)
+  let onder = 0
+  const segments = parts.map((v) => {
+    const s = { bottom: onder, height: f(Math.max(0, v)) }
+    onder += s.height
+    return s
+  })
+  const gap =
+    assets < schuld
+      ? { side: 'assets' as const, bottom: f(assets), height: f(schuld) - f(assets) }
+      : assets > schuld
+        ? { side: 'debt' as const, bottom: f(schuld), height: f(assets) - f(schuld) }
+        : null
+  return { assets: f(assets), debt: f(schuld), net: assets - schuld, segments, gap }
+}
+
+/** Een punt op een halve boog van links (0) naar rechts (1), met het midden op `cx, cy`. */
+export function arcPoint(fraction: number, r: number, cx: number, cy: number): [number, number] {
+  const hoek = Math.PI * (1 - clamp01(fraction))
+  return [cx + r * Math.cos(hoek), cy - r * Math.sin(hoek)]
+}
+
+/** Het svg-pad van een stuk boog, van fractie `a` tot `b`. */
+export function arcPath(a: number, b: number, r: number, cx: number, cy: number) {
+  const [x1, y1] = arcPoint(a, r, cx, cy)
+  const [x2, y2] = arcPoint(b, r, cx, cy)
+  return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`
+}
+
+/** Een datum (`2026-12-22`) als fractie tussen `from` en `to`, buiten het venster afgekapt. */
+export function dateFraction(date: string, from: string, to: string) {
+  const t = Date.parse(date)
+  const a = Date.parse(from)
+  const b = Date.parse(to)
+  return b > a ? clamp01((t - a) / (b - a)) : 0
+}
+
+export type StepRun = { from: number; to: number; value: number; kind: 'past' | 'firm' | 'expected' }
+
+/**
+ * Een trap over de tijd als horizontale stukken: elke stap geldt tot de volgende. Een stuk wordt
+ * gesplitst op `now` (wat geweest is) en `firm` (tot waar het vastligt); daarna is het verwacht.
+ * Tijden zijn fracties van 0 tot 1. Wat voor 0 begint, begint op 0.
+ */
+export function stepRuns(points: Array<{ at: number; value: number }>, now: number, firm = now): StepRun[] {
+  const grens = Math.max(now, firm)
+  const uit: StepRun[] = []
+  points.forEach((p, i) => {
+    const van = Math.max(0, p.at)
+    const tot = Math.min(1, i < points.length - 1 ? points[i + 1].at : 1)
+    if (tot <= van) return
+    for (const [a, b, kind] of [
+      [van, Math.min(tot, now), 'past'],
+      [Math.max(van, now), Math.min(tot, grens), 'firm'],
+      [Math.max(van, grens), tot, 'expected'],
+    ] as const) {
+      if (b > a) uit.push({ from: a, to: b, value: p.value, kind })
+    }
+  })
+  return uit
+}
+
+/** Reeksen op elkaar: per punt de onder- en bovenkant van elke reeks. Negatief telt als nul. */
+export function stackLayout(series: number[][]) {
+  const n = Math.max(0, ...series.map((s) => s.length))
+  const onder = Array.from({ length: n }, () => 0)
+  return series.map((s) =>
+    Array.from({ length: n }, (_, i) => {
+      const lo = onder[i]
+      onder[i] = lo + Math.max(0, s[i] ?? 0)
+      return { lo, hi: onder[i] }
+    }),
+  )
+}
