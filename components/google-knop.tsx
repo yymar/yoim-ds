@@ -49,7 +49,7 @@ export function GoogleKnop({ label }: { label?: string }) {
   )
 }
 
-function GoogleLogo() {
+export function GoogleLogo() {
   return (
     <svg
       width="18"

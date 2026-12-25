@@ -36,6 +36,15 @@ describe('themeTip', () => {
   })
 })
 
+describe('themeTip in het Engels', () => {
+  it('vertaalt de namen, wat hij volgt en waar een klik heen gaat', () => {
+    expect(themeTip('licht', 'licht', false, 'donker', 'en')).toBe('Light. Click for dark')
+    expect(themeTip('donker', 'donker', true, 'systeem', 'en')).toBe('Dark. Click for system')
+    expect(themeTip('systeem', 'licht', true, undefined, 'en')).toBe('System · follows your device')
+    expect(themeTip('systeem', 'systeem', true, undefined, 'en')).toBe('System · follows your device, now dark')
+  })
+})
+
 describe('nextTheme', () => {
   it('schuift door licht, donker en systeem', () => {
     expect(nextTheme('licht', true)).toBe('donker')

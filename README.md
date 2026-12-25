@@ -204,6 +204,9 @@ export default async function Login(props: PageProps<'/auth/login'>) {
   verandert. `renderSelectedIcon` geeft de gekozen optie een ander icoon.
   `ThemeChoice` is er een dunne laag omheen.
 
+  `Navigation` en `ThemeChoice` hebben met `lang="en"` Engelse vaste labels en tooltips; de
+  namen van de routes geeft de app zelf.
+
   ```tsx
   import { SegmentedChoice } from '@yoim/ds/components/segmented-choice'
 

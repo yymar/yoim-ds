@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { Lock, Monitor, Moon, Sun } from 'lucide-react'
 
 import { isScrolled, subscribeScrolled } from '../scroll'
-import { DARK, nextTheme, subscribeDark, themeTip, type Thema } from '../thema'
+import { DARK, nextTheme, subscribeDark, THEME_TEXT, themeTip, type Lang, type Thema } from '../thema'
 import { SegmentedChoice } from './segmented-choice'
 
 export type NavigationRoute = {
@@ -40,10 +40,15 @@ type ThemeProps =
   | { system: true; theme?: Thema; onTheme?: (theme: Thema) => void }
 
 const THEMAS = [
-  { id: 'licht', label: 'Licht', Icon: Sun },
-  { id: 'donker', label: 'Donker', Icon: Moon },
-  { id: 'systeem', label: 'Systeem', Icon: Monitor },
+  { id: 'licht', Icon: Sun },
+  { id: 'donker', Icon: Moon },
+  { id: 'systeem', Icon: Monitor },
 ] as const
+
+const TEXT = {
+  nl: { pages: "Pagina's", appearance: 'Weergave', settings: 'Instellingen', lock: 'Vergrendelen' },
+  en: { pages: 'Pages', appearance: 'Appearance', settings: 'Settings', lock: 'Lock' },
+} as const
 
 const SLUITEN_NA = 300
 
@@ -92,6 +97,7 @@ export function Navigation({
   onLock,
   onSignOut,
   collapseOnScroll = true,
+  lang = 'nl',
 }: ThemeProps & {
   routes: NavigationRoute[]
   active: string
@@ -104,7 +110,10 @@ export function Navigation({
   onSignOut?: () => void
   /** Op de telefoon inklappen tot iconen bij scrollen. Standaard aan. */
   collapseOnScroll?: boolean
+  /** Taal van de vaste labels en tooltips. Standaard Nederlands. */
+  lang?: Lang
 }) {
+  const text = TEXT[lang]
   const [open, setOpen] = useState(false)
   const [wijkt, setWijkt] = useState(false)
   const [gewisseld, setGewisseld] = useState(false)
@@ -210,14 +219,14 @@ export function Navigation({
 
   const volgende = theme ? nextTheme(theme, Boolean(system)) : undefined
   const ThemaIcoon = THEMAS.find(({ id }) => id === theme)?.Icon
-  const accountLabel = account?.hrefLabel ?? 'Instellingen'
+  const accountLabel = account?.hrefLabel ?? text.settings
   const accountHier = account ? pathname === account.href : false
 
   return (
     <>
       <nav
         ref={links}
-        aria-label="Pagina's"
+        aria-label={text.pages}
         data-open={open || undefined}
         data-enkel={enkel || undefined}
         data-ingeklapt={ingeklapt || undefined}
@@ -303,7 +312,7 @@ export function Navigation({
           {theme && choose && volgende && ThemaIcoon ? (
             <button
               type="button"
-              aria-label={`Weergave: ${themeTip(theme, theme, systemDark, volgende)}`}
+              aria-label={`${text.appearance}: ${themeTip(theme, theme, systemDark, volgende, lang)}`}
               onClick={() => {
                 setGewisseld(true)
                 choose(volgende)
@@ -318,7 +327,7 @@ export function Navigation({
                 className={gewisseld ? 'nav-draai' : undefined}
               />
               <span aria-hidden="true" className="nav-tip nav-tip-onder">
-                {themeTip(theme, theme, systemDark, volgende)}
+                {themeTip(theme, theme, systemDark, volgende, lang)}
               </span>
             </button>
           ) : null}
@@ -326,14 +335,14 @@ export function Navigation({
           {onLock ? (
             <button
               type="button"
-              aria-label="Vergrendelen"
+              aria-label={text.lock}
               aria-keyshortcuts="Control+Alt+L"
               onClick={onLock}
               className="nav-knop zweeftint"
             >
               <Lock size={18} strokeWidth={2} aria-hidden="true" />
               <span aria-hidden="true" className="nav-tip nav-tip-onder">
-                Vergrendelen · Ctrl+Alt+L
+                {text.lock} · Ctrl+Alt+L
               </span>
             </button>
           ) : null}
@@ -363,7 +372,7 @@ export function Navigation({
  * Weergave als `SegmentedChoice`, voor de accountsheet op de telefoon waar
  * ruimte is voor alle keuzes. Op desktop is het de ene knop in de navigatie.
  */
-export function ThemeChoice({ system, theme, onTheme }: ThemeProps) {
+export function ThemeChoice({ system, theme, onTheme, lang = 'nl' }: ThemeProps & { lang?: Lang }) {
   const systemDark = useSystemDark()
   const choose = onTheme as ((theme: Thema) => void) | undefined
 
@@ -371,14 +380,14 @@ export function ThemeChoice({ system, theme, onTheme }: ThemeProps) {
 
   const themas = system ? THEMAS : THEMAS.slice(0, 2)
   // "Systeem · volgt je apparaat, nu donker" wordt "Volgt je apparaat, nu donker".
-  const volgt = themeTip('systeem', 'systeem', systemDark).split(' · ')[1]
+  const volgt = themeTip('systeem', 'systeem', systemDark, undefined, lang).split(' · ')[1]
 
   return (
     <SegmentedChoice<Thema>
-      label="Weergave"
-      options={themas.map(({ id, label, Icon }) => ({
+      label={TEXT[lang].appearance}
+      options={themas.map(({ id, Icon }) => ({
         id,
-        label,
+        label: THEME_TEXT[lang][id],
         icon: <Icon size={16} strokeWidth={2} aria-hidden="true" />,
       }))}
       value={theme}

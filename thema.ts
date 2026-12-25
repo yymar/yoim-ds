@@ -8,6 +8,14 @@
  */
 export type Thema = 'licht' | 'donker' | 'systeem'
 
+/** De taal van de vaste teksten in `Navigation` en `ThemeChoice`. */
+export type Lang = 'nl' | 'en'
+
+export const THEME_TEXT = {
+  nl: { licht: 'Licht', donker: 'Donker', systeem: 'Systeem', follows: 'volgt je apparaat', now: 'nu', click: 'Klik voor' },
+  en: { licht: 'Light', donker: 'Dark', systeem: 'System', follows: 'follows your device', now: 'now', click: 'Click for' },
+} as const
+
 export const THEMA_SLEUTEL = 'yoim-thema'
 
 /**
@@ -53,14 +61,11 @@ export const THEMA_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(THE
  * volgt. Met `next` (de ene knop op desktop die doorschuift) ook waar een klik
  * heen gaat.
  */
-export function themeTip(button: Thema, chosen: Thema | undefined, systemDark: boolean, next?: Thema): string {
-  const tip =
-    button === 'licht'
-      ? 'Licht'
-      : button === 'donker'
-        ? 'Donker'
-        : `Systeem · volgt je apparaat${chosen === 'systeem' ? `, nu ${systemDark ? 'donker' : 'licht'}` : ''}`
-  return next ? `${tip}. Klik voor ${next}` : tip
+export function themeTip(button: Thema, chosen: Thema | undefined, systemDark: boolean, next?: Thema, lang: Lang = 'nl'): string {
+  const t = THEME_TEXT[lang]
+  const now = chosen === 'systeem' ? `, ${t.now} ${t[systemDark ? 'donker' : 'licht'].toLowerCase()}` : ''
+  const tip = button === 'systeem' ? `${t.systeem} · ${t.follows}${now}` : t[button]
+  return next ? `${tip}. ${t.click} ${t[next].toLowerCase()}` : tip
 }
 
 /** Waar de ene themaknop op desktop heen schuift. */

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.0
+
+- `Navigation` en `ThemeChoice`: `lang="en"` voor Engelse labels en tooltips, voor activit.yymar.nl.
+  `themeTip` krijgt daarvoor een vijfde argument. Zonder `lang` blijft alles Nederlands.
+- `GoogleLogo` is los te gebruiken uit `components/google-knop`.
+
+### Let op bij het bijwerken
+
+Niets breekt en geen app hoeft iets te doen.
+
 ## 0.13.0
 
 - Grafieken uit ronde 2 van mone.yymar: `BalanceColumns`, `BalanceBars`,
