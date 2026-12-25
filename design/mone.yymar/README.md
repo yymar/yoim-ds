@@ -10,7 +10,7 @@ heeft geen `files`, dus elke app zou hem bij `npm install` meekrijgen.
 ## Opnieuw maken
 
 ```sh
-# in ../mone.yymar, met de lokale stack van ../me aan
+# in ../mone.yymar, met de lokale stack van ../activit.yymar aan
 npm run db:seed && npm run dev
 # hier
 node design/mone.yymar/schermen.cjs
