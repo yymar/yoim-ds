@@ -205,7 +205,8 @@ export default async function Login(props: PageProps<'/auth/login'>) {
   `ThemeChoice` is er een dunne laag omheen.
 
   `Navigation` en `ThemeChoice` hebben met `lang="en"` Engelse vaste labels en tooltips; de
-  namen van de routes geeft de app zelf.
+  namen van de routes geeft de app zelf. `status` zet iets kleins links in de rechter capsule; op
+  de telefoon is die er niet, dus daar toont de app het zelf in de pagina.
 
   ```tsx
   import { SegmentedChoice } from '@yoim/ds/components/segmented-choice'

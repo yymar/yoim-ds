@@ -4,6 +4,8 @@
 
 - `Navigation` en `ThemeChoice`: `lang="en"` voor Engelse labels en tooltips, voor activit.yymar.nl.
   `themeTip` krijgt daarvoor een vijfde argument. Zonder `lang` blijft alles Nederlands.
+- `Navigation`: `status` voor een kleine stand van de app links in de rechter capsule, zoals de reeks
+  dagen in activit.yymar.nl.
 - `GoogleLogo` is los te gebruiken uit `components/google-knop`.
 
 ### Let op bij het bijwerken

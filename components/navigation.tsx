@@ -96,6 +96,7 @@ export function Navigation({
   onTheme,
   onLock,
   onSignOut,
+  status,
   collapseOnScroll = true,
   lang = 'nl',
 }: ThemeProps & {
@@ -108,6 +109,9 @@ export function Navigation({
   onLock?: () => void
   /** @deprecated Sinds 0.5.0 staat uitloggen op de profielpagina. */
   onSignOut?: () => void
+  /** Een kleine stand van de app, zoals een reeks dagen, links in de rechter capsule. Op de telefoon
+      is die capsule er niet: zet hem daar in de pagina. */
+  status?: React.ReactNode
   /** Op de telefoon inklappen tot iconen bij scrollen. Standaard aan. */
   collapseOnScroll?: boolean
   /** Taal van de vaste labels en tooltips. Standaard Nederlands. */
@@ -307,8 +311,9 @@ export function Navigation({
         )}
       </nav>
 
-      {(theme && choose) || onLock || account ? (
+      {status || (theme && choose) || onLock || account ? (
         <div ref={rechts} data-wijkt={wijkt || undefined} className="nav-rechts glas sheen">
+          {status}
           {theme && choose && volgende && ThemaIcoon ? (
             <button
               type="button"
